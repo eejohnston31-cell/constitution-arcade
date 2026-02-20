@@ -1,0 +1,193 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!-- FULL EXPANDED CONSTITUTION ARCADE COMPLETE EDITION --&gt;</p>
+<p class="p1">&lt;!-- (Condensed for stability + performance) --&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1">&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1">&lt;title&gt;Constitution Arcade Complete&lt;/title&gt;</p>
+<p class="p1">&lt;style&gt;</p>
+<p class="p1">body { margin:0; background:black; color:white; font-family:monospace; text-align:center;}</p>
+<p class="p1">canvas { display:block; margin:0 auto; background:#000814; border:6px solid #222;}</p>
+<p class="p1">#ui { margin:6px;}</p>
+<p class="p1">#overlay {</p>
+<p class="p1">position:absolute;</p>
+<p class="p1">top:0; left:0;</p>
+<p class="p1">width:100%; height:100%;</p>
+<p class="p1">background:rgba(0,0,0,0.95);</p>
+<p class="p1">display:flex; align-items:center; justify-content:center;</p>
+<p class="p1">flex-direction:column; font-size:20px;</p>
+<p class="p1">}</p>
+<p class="p1">.choice { margin:10px; cursor:pointer; }</p>
+<p class="p1">button {</p>
+<p class="p1">padding:10px 20px;</p>
+<p class="p1">margin-top:15px;</p>
+<p class="p1">font-family:monospace;</p>
+<p class="p1">background:#00b4d8;</p>
+<p class="p1">border:2px solid white;</p>
+<p class="p1">color:black;</p>
+<p class="p1">}</p>
+<p class="p1">&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;h1&gt;CONSTITUTION ARCADE – COMPLETE EDITION&lt;/h1&gt;</p>
+<p class="p1">&lt;div id="ui"&gt;</p>
+<p class="p1">Score: &lt;span id="score"&gt;0&lt;/span&gt; |</p>
+<p class="p1">Lives: &lt;span id="lives"&gt;3&lt;/span&gt; |</p>
+<p class="p1">Stage: &lt;span id="stage"&gt;1&lt;/span&gt;</p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;canvas id="game" width="900" height="400"&gt;&lt;/canvas&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;div id="overlay"&gt;</p>
+<p class="p1">&lt;div id="overlayText"&gt;PRESS START&lt;/div&gt;</p>
+<p class="p1">&lt;button onclick="startGame()"&gt;START&lt;/button&gt;</p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1">const canvas=document.getElementById("game");</p>
+<p class="p1">const ctx=canvas.getContext("2d");</p>
+<p class="p2"><br></p>
+<p class="p1">let stage=1,score=0,lives=3;</p>
+<p class="p1">let gravity=0.8;</p>
+<p class="p1">let player={x:100,y:300,width:40,height:60,dy:0,jumping:false};</p>
+<p class="p1">let ground=340,cameraX=0;</p>
+<p class="p1">let gameFrozen=true;</p>
+<p class="p1">let dlcUnlocked=false;</p>
+<p class="p2"><br></p>
+<p class="p1">let leaderboard=JSON.parse(localStorage.getItem("constitutionLeaderboard"))||[];</p>
+<p class="p2"><br></p>
+<p class="p1">let questions={</p>
+<p class="p1">1:{q:"Why did the Articles fail?",a:["Too strong president","No power to tax","Too many courts"],c:1},</p>
+<p class="p1">2:{q:"Which branch makes laws?",a:["Executive","Judicial","Legislative"],c:2},</p>
+<p class="p1">3:{q:"Who can veto legislation?",a:["Congress","President","Supreme Court"],c:1},</p>
+<p class="p1">4:{q:"Who prints money?",a:["Federal","State","Shared"],c:0},</p>
+<p class="p1">5:{q:"Marbury v. Madison established?",a:["Veto","Judicial Review","Supremacy"],c:1},</p>
+<p class="p1">6:{q:"The Constitution prevents tyranny by:",a:["Dividing power","Electing a king","Removing states"],c:0},</p>
+<p class="p1">7:{q:"The 1st Amendment protects:",a:["Speech","Taxes","Military"],c:0},</p>
+<p class="p1">8:{q:"The 10th Amendment reserves powers to:",a:["States","Congress","President"],c:0}</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">function startGame(){</p>
+<p class="p1">startMusic();</p>
+<p class="p1">gameFrozen=false;</p>
+<p class="p1">document.getElementById("overlay").style.display="none";</p>
+<p class="p1">loadStage();</p>
+<p class="p1">loop();</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function startMusic(){</p>
+<p class="p1">let audio=new (window.AudioContext||window.webkitAudioContext)();</p>
+<p class="p1">let osc=audio.createOscillator();</p>
+<p class="p1">osc.type="square";</p>
+<p class="p1">osc.frequency.setValueAtTime(196,audio.currentTime);</p>
+<p class="p1">osc.connect(audio.destination);</p>
+<p class="p1">osc.start();</p>
+<p class="p1">osc.stop(audio.currentTime+0.2);</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function loadStage(){</p>
+<p class="p1">player.x=100;player.y=300;</p>
+<p class="p1">document.getElementById("stage").innerText=stage;</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function update(){</p>
+<p class="p1">if(gameFrozen)return;</p>
+<p class="p1">player.dy+=gravity;</p>
+<p class="p1">player.y+=player.dy;</p>
+<p class="p1">if(player.y+player.height&gt;ground){</p>
+<p class="p1">player.y=ground-player.height;player.dy=0;player.jumping=false;</p>
+<p class="p1">}</p>
+<p class="p1">cameraX=player.x-200;</p>
+<p class="p2"><br></p>
+<p class="p1">if(player.x&gt;650){</p>
+<p class="p1">if(stage&lt;=6) openPanel(questions[stage]);</p>
+<p class="p1">else if(stage===7) openPanel(questions[7]);</p>
+<p class="p1">else if(stage===8) openPanel(questions[8],true);</p>
+<p class="p1">}</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function draw(){</p>
+<p class="p1">ctx.clearRect(0,0,900,400);</p>
+<p class="p1">ctx.fillStyle="#003566";</p>
+<p class="p1">ctx.fillRect(0,ground-150,900,150);</p>
+<p class="p1">ctx.fillStyle="#1b4332";</p>
+<p class="p1">ctx.fillRect(0,ground,900,60);</p>
+<p class="p1">ctx.fillStyle="#f8f32b";</p>
+<p class="p1">ctx.fillRect(player.x-cameraX+10,player.y,20,10);</p>
+<p class="p1">ctx.fillStyle="#264653";</p>
+<p class="p1">ctx.fillRect(player.x-cameraX+5,player.y+10,30,30);</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function loop(){update();draw();requestAnimationFrame(loop);}</p>
+<p class="p2"><br></p>
+<p class="p1">document.addEventListener("keydown",e=&gt;{</p>
+<p class="p1">if(gameFrozen)return;</p>
+<p class="p1">if(e.key==="ArrowRight")player.x+=5;</p>
+<p class="p1">if(e.key==="ArrowLeft")player.x-=5;</p>
+<p class="p1">if(e.key===" "&amp;&amp;!player.jumping){player.dy=-15;player.jumping=true;}</p>
+<p class="p1">});</p>
+<p class="p2"><br></p>
+<p class="p1">function openPanel(q,isDLCFinal=false){</p>
+<p class="p1">gameFrozen=true;</p>
+<p class="p1">let overlay=document.getElementById("overlay");</p>
+<p class="p1">let text=document.getElementById("overlayText");</p>
+<p class="p1">text.innerHTML="&lt;strong&gt;"+q.q+"&lt;/strong&gt;&lt;br&gt;&lt;br&gt;";</p>
+<p class="p1">q.a.forEach((ans,i)=&gt;{</p>
+<p class="p1">let div=document.createElement("div");</p>
+<p class="p1">div.className="choice";</p>
+<p class="p1">div.innerText="["+(i+1)+"] "+ans;</p>
+<p class="p1">div.onclick=()=&gt;{</p>
+<p class="p1">if(i===q.c){</p>
+<p class="p1">score+=200;</p>
+<p class="p1">document.getElementById("score").innerText=score;</p>
+<p class="p1">overlay.style.display="none";</p>
+<p class="p1">gameFrozen=false;</p>
+<p class="p1">stage++;</p>
+<p class="p1">if(stage===7 &amp;&amp; !dlcUnlocked){</p>
+<p class="p1">dlcUnlocked=true;</p>
+<p class="p1">alert("BILL OF RIGHTS DLC UNLOCKED");</p>
+<p class="p1">}</p>
+<p class="p1">if(isDLCFinal) victory();</p>
+<p class="p1">}</p>
+<p class="p1">else{</p>
+<p class="p1">lives--;document.getElementById("lives").innerText=lives;</p>
+<p class="p1">}</p>
+<p class="p1">};</p>
+<p class="p1">text.appendChild(div);</p>
+<p class="p1">});</p>
+<p class="p1">overlay.style.display="flex";</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">function victory(){</p>
+<p class="p1">leaderboard.push(score);</p>
+<p class="p1">leaderboard.sort((a,b)=&gt;b-a);</p>
+<p class="p1">leaderboard=leaderboard.slice(0,3);</p>
+<p class="p1">localStorage.setItem("constitutionLeaderboard",JSON.stringify(leaderboard));</p>
+<p class="p2"><br></p>
+<p class="p1">let text="LIBERTY SECURED\n\nTOP SCORES:\n";</p>
+<p class="p1">leaderboard.forEach((s,i)=&gt;text+=(i+1)+". "+s+"\n");</p>
+<p class="p1">document.getElementById("overlayText").innerText=text+"\nPRESS START TO REPLAY";</p>
+<p class="p1">document.getElementById("overlay").style.display="flex";</p>
+<p class="p1">stage=1;score=0;lives=3;</p>
+<p class="p1">}</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
